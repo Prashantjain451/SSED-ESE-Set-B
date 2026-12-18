@@ -32,7 +32,7 @@ spec:
                 secretKeyRef: {name: mysql-credentials, key: MYSQL_PASSWORD}
       containers:
         - name: backend
-          image: ghcr.io/prashantjain451/food-backend:ese-b
+          image: ghcr.io/prashantjain451/ai316b-139-food-backend:ese-b
           imagePullPolicy: IfNotPresent
           ports:
             - {name: http, containerPort: 8080}

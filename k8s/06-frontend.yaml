@@ -13,7 +13,7 @@ spec:
       automountServiceAccountToken: false
       containers:
         - name: frontend
-          image: ghcr.io/prashantjain451/food-frontend:ese-b
+          image: ghcr.io/prashantjain451/ai316b-139-food-frontend:ese-b
           imagePullPolicy: IfNotPresent
           ports:
             - {name: http, containerPort: 8080}

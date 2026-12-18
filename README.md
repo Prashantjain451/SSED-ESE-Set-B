@@ -14,14 +14,14 @@ Angular 18 runs in unprivileged Nginx. The browser uses relative `/api/` paths f
 
 | Component | Registry image | Multi-stage build |
 | --- | --- | --- |
-| [Frontend](https://github.com/Prashantjain451/SSED-ESE-Set-B/pkgs/container/food-frontend) | `ghcr.io/prashantjain451/food-frontend:ese-b` | Node 22 and npm ci to Nginx 1.28 |
-| [Backend](https://github.com/Prashantjain451/SSED-ESE-Set-B/pkgs/container/food-backend) | `ghcr.io/prashantjain451/food-backend:ese-b` | Maven and JDK 17 to Temurin JRE 17 |
+| [Frontend](https://github.com/Prashantjain451/SSED-ESE-Set-B/pkgs/container/ai316b-139-food-frontend) | `ghcr.io/prashantjain451/ai316b-139-food-frontend:ese-b` | Node 22 and npm ci to Nginx 1.28 |
+| [Backend](https://github.com/Prashantjain451/SSED-ESE-Set-B/pkgs/container/ai316b-139-food-backend) | `ghcr.io/prashantjain451/ai316b-139-food-backend:ese-b` | Maven and JDK 17 to Temurin JRE 17 |
 
 [Publish workflow](.github/workflows/images.yml) tags both images with `ese-b` and the commit SHA, pushes both tags and pulls by digest. The verification workflow records the pulled digests in `evidence/images.txt`. The workflow uses a temporary job token. Only a publisher with package write access should push. Local build commands follow.
 
 ```bash
-docker build -t ghcr.io/prashantjain451/food-frontend:ese-b frontend
-docker build -t ghcr.io/prashantjain451/food-backend:ese-b backend
+docker build -t ghcr.io/prashantjain451/ai316b-139-food-frontend:ese-b frontend
+docker build -t ghcr.io/prashantjain451/ai316b-139-food-backend:ese-b backend
 ```
 
 ### Reproduce on Kubernetes
@@ -32,8 +32,9 @@ Use Bash, Docker, Kind, kubectl with Kustomize and OpenSSL. These commands use a
 git clone https://github.com/Prashantjain451/SSED-ESE-Set-B.git
 cd SSED-ESE-Set-B
 kind create cluster --name food --wait 120s
-for image in ghcr.io/prashantjain451/food-{frontend,backend}:ese-b; do
-  docker pull "$image" || docker build -t "$image" "$(basename "$image" :ese-b | sed 's/^food-//')"
+for component in frontend backend; do
+  image="ghcr.io/prashantjain451/ai316b-139-food-$component:ese-b"
+  docker pull "$image" || docker build -t "$image" "$component"
   kind load docker-image --name food "$image"
 done
 bash scripts/secrets.sh
