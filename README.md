@@ -116,3 +116,20 @@ Number of Ready backend Pods. This comes from kube-state-metrics independently o
 The [verification workflow](.github/workflows/verify.yml) exercises the browser, checks a 201 response and a 400 rejection, replaces the MySQL Pod and retrieves the saved order. The temporary Spring `monitor-test` profile adds a 1.5-second endpoint and a controlled 503 endpoint. Both are accessible only on the backend. The test also calls the real menu. Grafana's API supplies rule states and the dashboard export. The script disables the profile after evidence collection. No notification delivery is configured.
 
 Dispatch **Verify food ordering on Kubernetes** from the fork to repeat. Alternatively use a fresh Kind cluster with both images loaded, Python 3, Google Chrome, `pip install playwright==1.52.0 requests` and free ports 8080, 8082, 9090, 13000 and 18080. Run `bash scripts/verify.sh` from the root without manual forwards. The script restarts MySQL on this disposable cluster. If interrupted, restore normal operation with `kubectl -n food-ordering set env deployment/backend SPRING_PROFILES_ACTIVE-`. Deleting the Kind cluster deletes the local volume.
+
+## Verification results
+
+[Image build](https://github.com/Prashantjain451/SSED-ESE-Set-B/actions/runs/50278659928) · [Kubernetes run](https://github.com/Prashantjain451/SSED-ESE-Set-B/actions/runs/50278884267) · [Screenshots and logs](evidence) · [Dashboard export](evidence/dashboard-export.json)
+
+The browser loaded the [menu](evidence/menu.png) and placed [order FOOD-911e69f7-afab-430f-89bc-e3017e6a7dba](evidence/order.png). The server returned HTTP 201 and rejected an invalid item with HTTP 400. After replacement of the MySQL Pod, the [same order and volume](evidence/persistence.txt) were still present.
+
+[Both targets](evidence/targets.png) were UP. The [four panels](evidence/dashboard-full.png) used the Prometheus data source. The [recorded PromQL samples](evidence/queries.json) during the controlled latency and HTTP 503 test were as follows.
+
+| Panel | Value |
+| --- | --- |
+| [Request rate](evidence/query-1.png) | 1.640 requests/s |
+| [95th percentile latency](evidence/query-2.png) | 1.731 s |
+| [HTTP 5xx rate](evidence/query-3.png) | 0.419 responses/s |
+| Ready backend Pods | 1 |
+
+The [rule history](evidence/states.txt) first recorded [Pending](evidence/alert-pending.png) at 10:48:24 UTC and [Firing](evidence/alert-firing.png) at 10:50:23 UTC. These are polling times. The configured hold period was two minutes. After the temporary test profile was removed, [all six Pods](evidence/final-pods.txt) were Ready.
